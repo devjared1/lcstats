@@ -41,7 +41,7 @@
     .game-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.game-bar input{flex:1 1 140px;min-width:0}.game-bar button{min-height:44px;gap:8px;justify-content:center}.game-bar .primary{padding:0 18px}.game-bar .text-button{padding:0 14px;font-size:13px}.game-bar svg{width:18px;height:18px}#discard-choice:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 12px;padding:10px 12px;background:#31281f;border:1px solid #805036;border-radius:12px;color:#ffbd99}#history-panel{margin-bottom:12px}#history-panel .history-list{margin:0}.overview-note{font-size:12px}
     @media(max-width:900px){.halftime-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:560px){.shell{padding:10px 10px 110px}.top{margin-bottom:8px}.top-label{display:none}.hero{padding:12px 14px;margin-bottom:8px}.hero-title{gap:12px}.hero-logo{height:84px}.section-heading{margin:14px 0 8px}.section-heading h2{font-size:24px}.summary{gap:8px}.summary-card{padding:12px}.summary-value{font-size:28px}.player-head{padding:2px 8px 2px 2px}.player-actions .text-button{padding:8px}.player-body{padding:10px}.game-panel>summary{padding:0 14px}.game-body{padding:14px}.halftime-body{padding:14px}.halftime-stat{padding:12px}.halftime-stat strong{font-size:27px}}
-    .players{margin-bottom:12px}.player-tile{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:inherit;text-align:left;font:inherit}.player-tile:hover{border-color:#805036}.player-tile:active{background:var(--panel2)}.tile-top{display:flex;align-items:center;gap:8px;min-width:0}.tile-name{min-width:0;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .players{margin-bottom:12px}.jersey-input{width:60px;height:36px;flex:none;font-size:16px;text-align:center;padding:0 6px}#player-number{flex:none;width:56px;text-align:center}.avatar.long{font-size:16px}.modal-head .player-name{min-width:0}.player-tile{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:inherit;text-align:left;font:inherit}.player-tile:hover{border-color:#805036}.player-tile:active{background:var(--panel2)}.tile-top{display:flex;align-items:center;gap:8px;min-width:0}.tile-name{min-width:0;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .tile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.tile-stat{display:flex;flex-direction:column;align-items:center;background:#11191b;border-radius:8px;padding:5px 0 4px}.tile-stat b{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1}.tile-stat i{font-style:normal;font-size:9px;letter-spacing:.06em;color:var(--muted);font-weight:700}.player-tile .unsaved-dot{position:absolute;top:8px;right:8px}
     .modal-backdrop{position:fixed;inset:0;z-index:55;background:rgba(6,10,12,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
     .player-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid #805036;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.6)}.modal-head{display:flex;align-items:center;gap:10px;padding:10px 12px}.modal-head .player-name{flex:1;margin:0;font-size:26px}body.modal-open{overflow:hidden}
@@ -116,6 +116,7 @@ if(!window.dataSdk){(function(){
      </div>
      <form id="add-form" class="add-inline" hidden>
       <input id="player-name" class="canva-input" type="text" maxlength="60" placeholder="Player name" aria-label="Player name" autocomplete="off" enterkeyhint="done" required>
+      <input id="player-number" class="canva-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="#" aria-label="Jersey number" autocomplete="off">
       <button id="add-button" class="icon-button confirm canva-button" type="submit" aria-label="Save player"><i data-lucide="check"></i></button>
       <button id="add-cancel" class="icon-button cancel canva-button" type="button" aria-label="Cancel"><i data-lucide="x"></i></button>
      </form>
@@ -202,6 +203,55 @@ function renderHalftime(){
  document.getElementById('halftime-grid').innerHTML=markup;
  document.getElementById('postgame-grid').innerHTML=markup;
 }
+const ROSTER_FALLBACK={version:1,players:[{name:'Kj Robinson',number:'0'},{name:'Cesar Lozano',number:'1'},{name:'Jayston Boyd',number:'2'},{name:'Porter Shelton',number:'3'},{name:'Bray Terry',number:'4'},{name:'Grant Pritchard',number:'5'},{name:'Cooper Dockery',number:'10'},{name:'Andrew LouAllen',number:'11'},{name:'Brice Gilliland',number:'12'},{name:'Paxton Phillips',number:'13'},{name:'Reese Crowden',number:'14'},{name:'Jordyn Ray',number:'23'},{name:'Brady Crowden',number:'33'},{name:'Micah Gillespie',number:'35'},{name:'Jaylin Young',number:'44'}]};
+let rosterFile=ROSTER_FALLBACK;
+const normName=s=>String(s||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+let rosterIndex=[];
+const buildRosterIndex=()=>{rosterIndex=rosterFile.players.map(p=>{const k=normName(p.name);return {key:k,first:k.split(' ')[0],last:k.split(' ').pop(),num:String(p.number??''),name:p.name}})};
+function knownNumber(name){
+ const k=normName(name);if(!k)return '';
+ const exact=rosterIndex.find(x=>x.key===k.replace(/ /g,' '));if(exact)return exact.num;
+ const flat=rosterIndex.find(x=>x.key.replace(/ /g,'')===k.replace(/ /g,''));if(flat)return flat.num;
+ const parts=k.split(' '),last=parts[parts.length-1],cands=rosterIndex.filter(x=>x.last===last&&x.first[0]===parts[0][0]);
+ return cands.length===1&&parts.length>1?cands[0].num:'';
+}
+const jerseyOf=r=>{const v=r&&r.jersey_number;return v==null?'':String(v).trim()};
+function syncJersey(card,r){
+ const jn=jerseyOf(r),initial=(r.player_name||'?').trim().charAt(0).toUpperCase(),label=jn||initial;
+ card.querySelectorAll('.avatar').forEach(a=>{a.textContent=label;a.classList.toggle('long',label.length>2)});
+ const inp=card.querySelector('.jersey-input');if(inp&&document.activeElement!==inp)inp.value=jn;
+}
+async function saveJersey(card,input){
+ const record=records.find(r=>String(r.__backendId)===card.dataset.id);if(!record)return;
+ const v=input.value.replace(/\D/g,'').slice(0,3);input.value=v;
+ if(v===jerseyOf(record))return;
+ try{const result=await window.dataSdk.update({...record,jersey_number:v});if(!result.isOk)message('Could not confirm the number was saved.');else{record.jersey_number=v;syncJersey(card,record)}}
+ catch(err){message('Could not confirm the number was saved.')}
+}
+let numbersSeeded=false;
+async function loadRosterFile(){
+ try{const res=await fetch('roster.json',{cache:'no-store'});if(res.ok){const data=await res.json();if(data&&Array.isArray(data.players)&&data.players.length)rosterFile=data}}catch(err){}
+ buildRosterIndex();
+}
+async function seedKnownNumbers(){
+ await loadRosterFile();
+ const versionKey='courtside-roster-version',version=Number(rosterFile.version)||1;
+ let seeded=0;try{seeded=Number(localStorage.getItem(versionKey))||0}catch{}
+ for(const r of records.slice()){
+  if(jerseyOf(r))continue;const num=knownNumber(r.player_name);if(!num)continue;
+  try{await window.dataSdk.update({...r,jersey_number:num})}catch(err){}
+ }
+ if(seeded<version){
+  const have=new Set(records.map(r=>normName(r.player_name).replace(/ /g,'')));
+  for(const p of rosterFile.players){
+   if(have.has(normName(p.name).replace(/ /g,''))||knownNumberOwner(p.name))continue;
+   const row={player_name:p.name,jersey_number:String(p.number??'')};fields.forEach(([k])=>row[k]=0);
+   try{const res=await window.dataSdk.create(row);if(!res.isOk)return}catch(err){return}
+  }
+  try{localStorage.setItem(versionKey,String(version))}catch{}
+ }
+}
+function knownNumberOwner(name){return records.some(r=>knownNumber(r.player_name)&&knownNumber(r.player_name)===knownNumber(name))}
 let openId=null,lastTile=null;
 const backdrop=document.getElementById('modal-backdrop');
 function openCard(card){
@@ -229,11 +279,12 @@ function render(){
  records.forEach((r,index)=>{
   const id=String(r.__backendId);let card=existing.get(id);
   if(!card){
-   const nm=escapeHtml(r.player_name),initial=escapeHtml((r.player_name||'?').trim().charAt(0).toUpperCase());
+   const nm=escapeHtml(r.player_name),initial=escapeHtml(jerseyOf(r)||(r.player_name||'?').trim().charAt(0).toUpperCase()),jn=escapeHtml(jerseyOf(r));
    card=document.createElement('article');card.className='player-card canva-card';card.dataset.id=id;
-   card.innerHTML=`<button type="button" class="player-tile canva-button" aria-haspopup="dialog" aria-label="${nm}: open stats"><span class="tile-top"><span class="avatar" aria-hidden="true">${initial}</span><span class="tile-name">${nm}</span></span><span class="tile-stats"><span class="tile-stat"><b class="t-pts">0</b><i>PTS</i></span><span class="tile-stat"><b class="t-reb">0</b><i>REB</i></span><span class="tile-stat"><b class="t-ast">0</b><i>AST</i></span><span class="tile-stat"><b class="t-pf">0</b><i>PF</i></span></span><span class="unsaved-dot" role="img" aria-label="Unsaved changes" hidden></span></button><div class="player-modal" role="dialog" aria-modal="true" aria-label="${nm} stats" hidden><div class="modal-head"><span class="avatar" aria-hidden="true">${initial}</span><h3 class="player-name">${nm}</h3><button type="button" class="icon-button modal-close canva-button" aria-label="Close"><i data-lucide="x"></i></button></div><div class="player-body"><div class="shoot-rows">${shooting.map(([label,att,made])=>`<div class="shoot-row" data-label="${label}" data-att="${att}" data-made="${made}"><span class="shoot-label">${label}</span><span class="shoot-count">0/0</span><button type="button" class="shot-button miss canva-button" data-action="miss" aria-label="${label} miss">Miss</button><button type="button" class="shot-button make canva-button" data-action="make" aria-label="${label} make">Make</button></div>`).join('')}</div><div class="count-grid">${others.map(([key,label,short])=>`<button type="button" class="count-button canva-button" data-count="${key}" data-name="${label}" aria-label="Add 1 ${label}"><span class="count-label">${short}</span><span class="count-value">0</span></button>`).join('')}</div>${fields.map(([key])=>`<input type="hidden" data-field="${key}" value="${n(r,key)}">`).join('')}<div class="card-foot"><span class="fg-note">FG: <strong class="fg-value"></strong> · Total Points: <strong class="points-value"></strong> · BLK: <strong class="blocks-value"></strong><span class="dirty-note"></span></span><div class="card-actions"><button type="button" class="text-button danger canva-button delete-button"><i data-lucide="trash-2"></i> Delete</button><button type="button" class="primary save-button canva-button" hidden><i data-lucide="save"></i> Save stats</button></div></div></div></div>`;
+   card.innerHTML=`<button type="button" class="player-tile canva-button" aria-haspopup="dialog" aria-label="${nm}: open stats"><span class="tile-top"><span class="avatar" aria-hidden="true">${initial}</span><span class="tile-name">${nm}</span></span><span class="tile-stats"><span class="tile-stat"><b class="t-pts">0</b><i>PTS</i></span><span class="tile-stat"><b class="t-reb">0</b><i>REB</i></span><span class="tile-stat"><b class="t-ast">0</b><i>AST</i></span><span class="tile-stat"><b class="t-pf">0</b><i>PF</i></span></span><span class="unsaved-dot" role="img" aria-label="Unsaved changes" hidden></span></button><div class="player-modal" role="dialog" aria-modal="true" aria-label="${nm} stats" hidden><div class="modal-head"><span class="avatar" aria-hidden="true">${initial}</span><h3 class="player-name">${nm}</h3><input class="jersey-input canva-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="#" aria-label="Jersey number" value="${jn}"><button type="button" class="icon-button modal-close canva-button" aria-label="Close"><i data-lucide="x"></i></button></div><div class="player-body"><div class="shoot-rows">${shooting.map(([label,att,made])=>`<div class="shoot-row" data-label="${label}" data-att="${att}" data-made="${made}"><span class="shoot-label">${label}</span><span class="shoot-count">0/0</span><button type="button" class="shot-button miss canva-button" data-action="miss" aria-label="${label} miss">Miss</button><button type="button" class="shot-button make canva-button" data-action="make" aria-label="${label} make">Make</button></div>`).join('')}</div><div class="count-grid">${others.map(([key,label,short])=>`<button type="button" class="count-button canva-button" data-count="${key}" data-name="${label}" aria-label="Add 1 ${label}"><span class="count-label">${short}</span><span class="count-value">0</span></button>`).join('')}</div>${fields.map(([key])=>`<input type="hidden" data-field="${key}" value="${n(r,key)}">`).join('')}<div class="card-foot"><span class="fg-note">FG: <strong class="fg-value"></strong> · Total Points: <strong class="points-value"></strong> · BLK: <strong class="blocks-value"></strong><span class="dirty-note"></span></span><div class="card-actions"><button type="button" class="text-button danger canva-button delete-button"><i data-lucide="trash-2"></i> Delete</button><button type="button" class="primary save-button canva-button" hidden><i data-lucide="save"></i> Save stats</button></div></div></div></div>`;
    card.querySelector('.player-tile').addEventListener('click',()=>openCard(card));
    card.querySelector('.modal-close').addEventListener('click',closeModal);
+   const ji=card.querySelector('.jersey-input');ji.addEventListener('change',()=>saveJersey(card,ji));ji.addEventListener('keydown',e=>{if(e.key==='Enter')ji.blur()});
    card.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{const row=btn.closest('.shoot-row'),make=btn.dataset.action==='make';recordStat(card,make?{[row.dataset.att]:1,[row.dataset.made]:1}:{[row.dataset.att]:1},`${row.dataset.label} ${make?'make':'miss'}`)}));
    card.querySelectorAll('.count-button').forEach(btn=>btn.addEventListener('click',()=>recordStat(card,{[btn.dataset.count]:1},btn.dataset.name.replace(/ \(.*\)/,''))));
    card.querySelector('.save-button').addEventListener('click',e=>saveStats(e,card));
@@ -241,7 +292,7 @@ function render(){
   }else if(card.dataset.dirty!=='true'){
    fields.forEach(([key])=>card.querySelector(`[data-field="${key}"]`).value=n(r,key));
   }
-  updateCardNote(card);
+  updateCardNote(card);syncJersey(card,r);
   if(playersEl.children[index]!==card)playersEl.insertBefore(card,playersEl.children[index]||null);
  });
  if(!records.length)playersEl.insertAdjacentHTML('beforeend','<div class="lineup-empty">No players yet. Tap + to add your roster.</div>');
@@ -262,12 +313,12 @@ function updateCardNote(card){
  card.querySelectorAll('.count-button').forEach(b=>b.querySelector('.count-value').textContent=val(b.dataset.count));
  card.querySelectorAll('.shoot-row').forEach(row=>{const m=val(row.dataset.made),a=val(row.dataset.att);row.querySelector('.shoot-count').textContent=a?`${m}/${a} · ${Math.round(m/a*100)}%`:'0/0'});
 }
-function signature(){return JSON.stringify(records.map(r=>[r.__backendId,r.player_name,...fields.map(([k])=>n(r,k))]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))))}
+function signature(){return JSON.stringify(records.map(r=>[r.__backendId,r.player_name,r.jersey_number,...fields.map(([k])=>n(r,k))]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))))}
 function gameTotals(rows){const sum=k=>rows.reduce((a,r)=>a+n(r,k),0),two=sum('two_point_made'),three=sum('three_point_made'),ft=sum('free_throws');return {points:2*two+3*three+ft,two_point_attempts:sum('two_point_attempts'),two_point_made:two,three_point_attempts:sum('three_point_attempts'),three_point_made:three,free_throw_attempts:sum('free_throw_attempts'),free_throws:ft,offensive_rebounds:sum('offensive_rebounds'),defensive_rebounds:sum('defensive_rebounds'),rebounds:sum('offensive_rebounds')+sum('defensive_rebounds'),assists:sum('assists'),steals:sum('steals'),blocks:sum('blocks'),turnovers:sum('turnovers'),fouls:sum('fouls')}}
 function renderHistory(){const list=document.getElementById('history-list');list.innerHTML=games.length?'':'<p>No saved games yet.</p>';games.slice().sort((a,b)=>String(b.game_date||'').localeCompare(String(a.game_date||''))).forEach(g=>{let snap;try{snap=JSON.parse(g.game_snapshot)}catch{return}const item=document.createElement('details');item.className='history-item canva-card';const title=document.createElement('summary');title.textContent=`${new Date(g.game_date).toLocaleString()} · ${g.opponent||'Opponent not listed'} · ${snap.team.points} points`;item.append(title);const body=document.createElement('div');const heading=document.createElement('h3');heading.textContent='Team totals';body.append(heading);const totals=document.createElement('p');totals.textContent=Object.entries(snap.team).map(([k,v])=>`${k.replaceAll('_',' ')}: ${v}`).join(' · ');body.append(totals);for(const [label,content] of [['Halftime summary',snap.halftime],['Post-game summary',snap.postgame]]){const h=document.createElement('h3');h.textContent=label;body.append(h);const p=document.createElement('p');p.textContent=content;body.append(p)}const h=document.createElement('h3');h.textContent='Player totals';body.append(h);const ul=document.createElement('ul');snap.players.forEach(p=>{const li=document.createElement('li');li.textContent=`${p.name}: ${p.points} points · ${p.rebounds} rebounds · ${p.assists} assists · ${p.steals} steals · ${Number(p.blocks??p.stats?.blocks)||0} blocks · ${p.turnovers} turnovers`;ul.append(li)});body.append(ul);item.append(body);list.append(item)})}
 const historyPrefix='COURTSIDE_HISTORY_V1:';
 function historyFromValue(value){if(typeof value!=='string'||!value.startsWith(historyPrefix))return [];try{const parsed=JSON.parse(value.slice(historyPrefix.length));return Array.isArray(parsed)?parsed.filter(g=>g&&typeof g.game_id==='string'&&typeof g.game_snapshot==='string'):[]}catch{return []}}
-const handler={onDataChanged(data){clearTimeout(loadTimer);backendRecords=data;records=data.filter(r=>r.record_type!=='game');const byId=new Map();for(const row of data){if(row.record_type==='game'&&row.game_id)byId.set(row.game_id,row);for(const game of historyFromValue(row.game_snapshot))byId.set(game.game_id,game)}for(const [id,g] of confirmedGames)byId.set(id,g);for(const g of storedGames())byId.set(g.game_id,g);games=[...byId.values()];ready=true;render();renderHistory()}};
+const handler={onDataChanged(data){clearTimeout(loadTimer);backendRecords=data;records=data.filter(r=>r.record_type!=='game');const byId=new Map();for(const row of data){if(row.record_type==='game'&&row.game_id)byId.set(row.game_id,row);for(const game of historyFromValue(row.game_snapshot))byId.set(game.game_id,game)}for(const [id,g] of confirmedGames)byId.set(id,g);for(const g of storedGames())byId.set(g.game_id,g);games=[...byId.values()];ready=true;render();renderHistory();if(!numbersSeeded){numbersSeeded=true;seedKnownNumbers()}}};
 async function initialize(){
  message('Loading saved stats…');clearTimeout(loadTimer);
  loadTimer=setTimeout(()=>message('Could not load your roster.',false,true),8000);
@@ -281,10 +332,10 @@ document.getElementById('add-form').addEventListener('submit',async e=>{
  if(backendRecords.length>=999){message('The 999-record limit has been reached.');return}
  button.disabled=true;
  try{
-  const row={player_name:name};fields.forEach(([key])=>row[key]=0);
+  const row={player_name:name,jersey_number:document.getElementById('player-number').value.replace(/\D/g,'').slice(0,3)};fields.forEach(([key])=>row[key]=0);
   const result=await window.dataSdk.create(row);
   if(!result.isOk)message('Could not confirm the player was added. Refresh before trying again.');
-  else{document.getElementById('player-name').value='';document.getElementById('player-name').focus();message(`${name} added to the roster.`,true)}
+  else{document.getElementById('player-name').value='';document.getElementById('player-number').value='';document.getElementById('player-name').focus();message(`${name} added to the roster.`,true)}
  }catch(err){message('Could not confirm the player was added. Refresh before trying again.')}
  finally{button.disabled=false;button.innerHTML='<i data-lucide="check"></i>';icon()}
 });
@@ -378,7 +429,7 @@ document.getElementById('end-game').addEventListener('click',async e=>{
 
  const button=e.currentTarget;button.disabled=true;setLabel(button,'Saving');gameBusy=true;
  try{
-  const team=gameTotals(draft),players=draft.map(r=>({name:r.player_name,points:2*n(r,'two_point_made')+3*n(r,'three_point_made')+n(r,'free_throws'),rebounds:n(r,'offensive_rebounds')+n(r,'defensive_rebounds'),assists:n(r,'assists'),steals:n(r,'steals'),blocks:n(r,'blocks'),turnovers:n(r,'turnovers'),stats:Object.fromEntries(fields.map(([k])=>[k,n(r,k)]))}));
+  const team=gameTotals(draft),players=draft.map(r=>({name:r.player_name,number:jerseyOf(r),points:2*n(r,'two_point_made')+3*n(r,'three_point_made')+n(r,'free_throws'),rebounds:n(r,'offensive_rebounds')+n(r,'defensive_rebounds'),assists:n(r,'assists'),steals:n(r,'steals'),blocks:n(r,'blocks'),turnovers:n(r,'turnovers'),stats:Object.fromEntries(fields.map(([k])=>[k,n(r,k)]))}));
   const overview=`${team.points} points · ${team.rebounds} rebounds · ${team.assists} assists · ${team.steals} steals · ${team.blocks} blocks · ${team.turnovers} turnovers · ${team.fouls} fouls. 2PT ${team.two_point_made}/${team.two_point_attempts}, 3PT ${team.three_point_made}/${team.three_point_attempts}, FT ${team.free_throws}/${team.free_throw_attempts}.`;
   const game={record_type:'game',game_id:activeGameId,game_date:activeGameDate,opponent:document.getElementById('opponent').value.trim(),game_snapshot:JSON.stringify({team,players,roster:draft.map(r=>({name:r.player_name,stats:Object.fromEntries(fields.map(([k])=>[k,n(r,k)]))})),halftime:`Cumulative halftime overview at save: ${overview}`,postgame:`Final post-game overview: ${overview}`})};
   const saved=new Map(storedGames().map(g=>[g.game_id,g]));
@@ -405,7 +456,7 @@ document.getElementById('save-fab').addEventListener('click',saveAllStats);
 new MutationObserver(()=>{const t=gameNote.textContent.trim();if(t)message(t,/saved/i.test(t))}).observe(gameNote,{childList:true,characterData:true,subtree:true});
 const addToggle=document.getElementById('add-toggle'),addForm=document.getElementById('add-form');
 addToggle.addEventListener('click',()=>{const open=addForm.hidden;addForm.hidden=!open;addToggle.setAttribute('aria-expanded',String(open));if(open)document.getElementById('player-name').focus()});
-document.getElementById('add-cancel').addEventListener('click',()=>{document.getElementById('player-name').value='';addToggle.click()});
+document.getElementById('add-cancel').addEventListener('click',()=>{document.getElementById('player-name').value='';document.getElementById('player-number').value='';addToggle.click()});
 document.getElementById('player-name').addEventListener('keydown',e=>{if(e.key==='Escape')addToggle.click()});
 const overviewGroup=document.getElementById('overview-group');
 try{overviewGroup.open=localStorage.getItem('courtside-overview-open')==='1'}catch{}

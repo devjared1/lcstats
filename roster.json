@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "team": "LC Red Devils",
+  "players": [
+    { "name": "Kj Robinson", "number": "0", "position": "SF, PF", "year": "Jr." },
+    { "name": "Cesar Lozano", "number": "1", "position": "F", "year": "Jr.", "height": "6'2\"" },
+    { "name": "Jayston Boyd", "number": "2", "position": "G", "year": "So.", "height": "5'10\"" },
+    { "name": "Porter Shelton", "number": "3", "position": "G", "year": "So.", "height": "6'1\"" },
+    { "name": "Bray Terry", "number": "4", "position": "G", "year": "So.", "height": "6'2\"", "weight": "160 lbs." },
+    { "name": "Grant Pritchard", "number": "5", "position": "G", "year": "Jr.", "height": "6'0\"" },
+    { "name": "Cooper Dockery", "number": "10", "position": "G", "year": "So.", "height": "5'11\"", "weight": "135 lbs." },
+    { "name": "Andrew LouAllen", "number": "11", "position": "G", "year": "Jr.", "height": "6'2\"" },
+    { "name": "Brice Gilliland", "number": "12", "position": "G", "year": "Jr.", "height": "5'10\"" },
+    { "name": "Paxton Phillips", "number": "13", "year": "Sr.", "height": "5'11\"" },
+    { "name": "Reese Crowden", "number": "14", "position": "G, SG", "year": "Jr.", "height": "6'0\"" },
+    { "name": "Jordyn Ray", "number": "23", "position": "G", "year": "Jr.", "height": "5'10\"" },
+    { "name": "Brady Crowden", "number": "33", "position": "F", "year": "Jr.", "height": "6'2\"" },
+    { "name": "Micah Gillespie", "number": "35", "position": "C", "year": "So.", "height": "6'5\"" },
+    { "name": "Jaylin Young", "number": "44", "position": "C", "year": "Sr.", "height": "6'4\"" }
+  ]
+}
